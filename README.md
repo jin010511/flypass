@@ -4,6 +4,7 @@
 Know before you fly — and keep the record that proves it.
 
 > **Live app:** <https://jin010511.github.io/flypass/>
+> **Demo video (2:53):** <https://youtu.be/rESO4A_hr2Y>
 > **Code:** this repository. No build step, no account, no API key — `python3 -m http.server` in this folder is the whole install.
 > **Event:** Cosmo Hacks 2026 · **College/University division** · solo entry by JinGyu Kim.
 
@@ -63,6 +64,8 @@ On a 390 px phone the verdict and map come first and the masthead tabs scroll:
 ## Try it
 
 **Online:** <https://jin010511.github.io/flypass/> — nothing to install, no login.
+
+**Watch:** the 2:53 demo video — <https://youtu.be/rESO4A_hr2Y>
 
 **Locally:**
 
