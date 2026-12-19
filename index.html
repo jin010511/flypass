@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlyPass — Flight approval &amp; logbook for university drone clubs</title>
+<meta name="description" content="FlyPass checks demo airspace, live weather and a pre-flight checklist in 30 seconds, then keeps a shared club flight logbook and printable quarterly safety report.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E1A26'/%3E%3Cpath d='M7 18l5-5 4 4 9-9' fill='none' stroke='%2306AED4' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='8' r='2.4' fill='%2306AED4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#check" data-goto="check" aria-label="FlyPass home">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="7" fill="#0E1A26"/>
+      <path d="M7 18l5-5 4 4 9-9" fill="none" stroke="#06AED4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="25" cy="8" r="2.4" fill="#06AED4"/>
+    </svg>
+    <span class="brand-text">
+      <span class="brand-name">FlyPass</span>
+      <span class="brand-sub" id="brandClub">Northgate University Drone Club</span>
+    </span>
+  </a>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab active" data-view="check" role="tab">Flight Check</button>
+    <button class="tab" data-view="logbook" role="tab">Logbook</button>
+    <button class="tab" data-view="report" role="tab">Quarterly Report</button>
+    <button class="tab" data-view="planner" role="tab">Degree Planner</button>
+    <button class="tab" data-view="about" role="tab">Data &amp; About</button>
+  </nav>
+
+  <div class="top-actions">
+    <button class="chip chip-demo" data-goto="about" title="Demo dataset — click for sources and limits">DEMO DATA</button>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============================================================ FLIGHT CHECK -->
+  <section class="view active" id="view-check" role="tabpanel">
+    <div class="check-layout">
+
+      <div class="card map-card">
+        <div class="demo-banner">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l8 14H2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 7.5v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="10" cy="13.7" r=".9" fill="currentColor"/></svg>
+          <span><strong>Demo airspace</strong> — synthetic zones for a fictional campus region. Not for real flight planning.</span>
+          <button class="link-btn" data-goto="about">Sources &amp; limits</button>
+        </div>
+
+        <div class="site-bar">
+          <span class="eyebrow">Approved sites</span>
+          <div class="site-chips" id="siteChips"></div>
+        </div>
+
+        <div class="map-wrap">
+          <div id="map" aria-label="Demo airspace map — click to move the flight site pin"></div>
+          <div class="map-legend" aria-label="Map legend">
+            <div class="legend-row"><i class="sw sw-prohibited"></i>Prohibited area <b>NO-GO</b></div>
+            <div class="legend-row"><i class="sw sw-controlled"></i>Controlled airspace <b>CAUTION</b></div>
+            <div class="legend-row"><i class="sw sw-restricted"></i>Restricted buffer <b>CAUTION</b></div>
+            <div class="legend-row"><i class="sw sw-temporary"></i>Temporary / seasonal (timed)</div>
+            <div class="legend-row"><i class="sw sw-site"></i>Approved club site</div>
+          </div>
+        </div>
+
+        <div class="map-controls">
+          <label class="radius-control" for="radius">
+            <span>Flight radius</span>
+            <input id="radius" type="range" min="25" max="300" step="5" value="100" aria-label="Flight radius in metres">
+            <output id="radiusOut" for="radius">100 m</output>
+          </label>
+          <span class="map-hint">Click anywhere on the map to move the site pin.</span>
+        </div>
+      </div>
+
+      <aside class="check-side">
+        <div id="verdictBox" aria-live="polite"></div>
+
+        <div class="card" id="weatherCard"></div>
+
+        <div class="card" id="checklistCard"></div>
+
+        <div class="card" id="logCard"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============================================================ LOGBOOK -->
+  <section class="view" id="view-logbook" role="tabpanel">
+    <div class="view-head">
+      <div>
+        <h1>Club Flight Logbook</h1>
+        <p class="lede">One shared record of every flight the club approves. Saved in this browser (<code>localStorage</code>) — no account, no server.</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn btn-ghost" id="btnAddManual">Add log manually</button>
+        <button class="btn btn-ink" id="btnExportCsv">Export CSV</button>
+      </div>
+    </div>
+    <div class="stat-row" id="logStats"></div>
+    <div class="card table-card">
+      <div class="filters">
+        <div class="field grow">
+          <label for="logSearch">Search</label>
+          <input id="logSearch" type="search" placeholder="Site, pilot, aircraft, purpose, notes…">
+        </div>
+        <div class="field">
+          <label for="logPilot">Pilot</label>
+          <select id="logPilot"></select>
+        </div>
+        <div class="field">
+          <label for="logVerdict">Verdict</label>
+          <select id="logVerdict">
+            <option value="all">All verdicts</option>
+            <option value="GO">GO</option>
+            <option value="CAUTION">CAUTION</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="logQuarter">Period</label>
+          <select id="logQuarter"></select>
+        </div>
+        <div class="field">
+          <label for="logSort">Sort</label>
+          <select id="logSort">
+            <option value="new">Newest first</option>
+            <option value="old">Oldest first</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="log-table" id="logTable">
+          <thead>
+            <tr>
+              <th>Date</th><th>Site</th><th>Pilot</th><th>Aircraft</th>
+              <th class="num">Duration</th><th class="num">Max alt</th><th>Verdict</th><th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+      <div class="table-foot" id="logFoot"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ REPORT -->
+  <section class="view" id="view-report" role="tabpanel">
+    <div class="view-head no-print">
+      <div>
+        <h1>Quarterly Flight Safety Report</h1>
+        <p class="lede">Built from the club logbook in this browser. Print or save as PDF for the faculty advisor and the student-org office.</p>
+      </div>
+      <div class="head-actions">
+        <div class="field inline">
+          <label for="reportQuarter">Quarter</label>
+          <select id="reportQuarter"></select>
+        </div>
+        <button class="btn btn-ink" id="btnPrint">Print / Save as PDF</button>
+      </div>
+    </div>
+    <div class="report-sheet" id="reportSheet"></div>
+  </section>
+
+  <!-- ============================================================ DEGREE PLANNER -->
+  <section class="view" id="view-planner" role="tabpanel">
+    <div class="view-head">
+      <div>
+        <h1>Degree Cost &amp; Aid Planner</h1>
+        <p class="lede">A drone club is still a student club. Before a member signs another semester of fees or a flight-training loan, show them what the degree really costs — computed live by the <strong>GradBuddy Plan API</strong>.</p>
+      </div>
+      <div class="head-actions">
+        <span class="chip chip-api">GradBuddy Plan API · live</span>
+      </div>
+    </div>
+
+    <div class="planner-layout">
+      <div class="card planner-form">
+        <div class="card-head">
+          <h2>Student details</h2>
+          <span class="src">Nothing you type is stored.</span>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="plState">State</label>
+            <select id="plState"></select>
+          </div>
+          <div class="field">
+            <label for="plCollege">College</label>
+            <select id="plCollege"><option value="">Loading colleges…</option></select>
+          </div>
+          <div class="field span-2">
+            <label for="plMajor">Major</label>
+            <select id="plMajor"><option value="">Choose a college first</option></select>
+          </div>
+          <div class="field">
+            <label for="plIncome">Family income <span class="unit">$/yr</span></label>
+            <input id="plIncome" type="number" min="0" max="500000" step="1000" value="60000">
+          </div>
+          <div class="field">
+            <label for="plParent">Family contributes <span class="unit">$/yr</span></label>
+            <input id="plParent" type="number" min="0" max="200000" step="500" value="0">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" id="btnPlan">Get my plan</button>
+          <span class="form-note" id="plNote">Uses federal cost and salary data via GradBuddy.</span>
+        </div>
+        <div class="planner-why">
+          <h3>Why it lives in FlyPass</h3>
+          <p>University drone clubs sit inside a bigger student problem: the real cost of staying enrolled. FlyPass already asks every member for their aircraft, their hours and their certificates; the planner adds the money question in the same place they plan their next flight — one request to GradBuddy returns the yearly cost, grants, starting salary and a repayment plan, plus a signed link the student can reopen.</p>
+        </div>
+      </div>
+
+      <div class="card planner-result" id="planResult" aria-live="polite">
+        <div class="placeholder">
+          <div class="ph-icon">$</div>
+          <h3>Your plan appears here</h3>
+          <p>Pick a college, a major and your family income, then press <strong>Get my plan</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ ABOUT -->
+  <section class="view" id="view-about" role="tabpanel">
+    <div class="view-head">
+      <div>
+        <h1>Data, limits &amp; about</h1>
+        <p class="lede">What FlyPass actually knows, where each number comes from, and what it deliberately does not claim.</p>
+      </div>
+    </div>
+
+    <div class="about-grid">
+      <div class="card about-card">
+        <h2>Airspace dataset <span class="tag tag-amber">SYNTHETIC</span></h2>
+        <p><strong>Demo data only.</strong> FlyPass ships a hand-authored, fictional region — <em>Northgate University · Millbrook County</em> — with seven zone types modelled on real-world categories: an airport control zone, a temporary flight restriction, a correctional-facility prohibited area, a hospital helipad buffer, a drinking-water watershed, a seasonal wildlife area and an expired TFR. Names, shapes and boundaries are invented for Cosmo Hacks 2026 and must not be used for real flight planning.</p>
+        <p>In production, <code>data/airspace.geojson</code> is the only file to replace: load official FAA UAS Facility Map / LAANC data and current NOTAMs (or your national CAA's equivalent) with the same properties (<code>type</code>, <code>verdict</code>, <code>shape</code>, <code>radius_m</code>, <code>active_from</code>, <code>active_to</code>, <code>season</code>, <code>rule</code>). The rule engine is unchanged.</p>
+        <p class="fine">Basemap: hand-built vector map from <code>tools/build_data.py</code> (roads, river, parks, buildings) in the same fictional region. Rendered locally with Leaflet 1.9.4 — no tile server, no tracking, works offline.</p>
+      </div>
+
+      <div class="card about-card">
+        <h2>Live weather <span class="tag tag-green">OPEN-METEO</span></h2>
+        <p>Wind, gusts, precipitation probability, visibility and temperature are fetched live from the <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> forecast API (CC BY 4.0) for the selected coordinates. Club SOP limits used for the verdict:</p>
+        <ul class="tight">
+          <li>Sustained wind: caution ≥ 8 m/s · no-go ≥ 12 m/s</li>
+          <li>Gusts: caution ≥ 12 m/s · no-go ≥ 16 m/s</li>
+          <li>Rain chance: caution ≥ 40% · no-go ≥ 70% (or ≥ 0.5 mm falling)</li>
+          <li>Visibility: caution &lt; 3 km · no-go &lt; 1.6 km · thunderstorm code: no-go</li>
+          <li>Temperature: caution below −5 °C or above 38 °C (battery limits)</li>
+        </ul>
+      </div>
+
+      <div class="card about-card">
+        <h2>Degree planner <span class="tag tag-cyan">GRADBUDDY API</span></h2>
+        <p>The Degree Planner calls the <a href="https://plan.gradbuddy.io/v1/plan" target="_blank" rel="noopener">GradBuddy Plan API</a> directly from your browser (CORS enabled by GradBuddy). Colleges and majors come from <code>GET /v1/colleges?state=…</code> and <code>GET /v1/colleges/{id}/majors</code>; the plan comes from <code>POST /v1/plan</code>.</p>
+        <p>GradBuddy's estimates come from federal college cost and earnings data and are theirs, not ours — FlyPass only presents them. The plan link is signed by GradBuddy and carries the student's details but not family income. Not financial advice.</p>
+      </div>
+
+      <div class="card about-card">
+        <h2>Privacy</h2>
+        <p>No account, no server, no analytics. The logbook and your selections live in this browser's <code>localStorage</code>. Network requests go only to Open-Meteo (weather), GradBuddy (planner) and, if you open it, the GradBuddy plan link. Use <em>Reset demo data</em> below to clear everything.</p>
+        <p class="fine">Licences: Leaflet 1.9.4 (BSD-2-Clause) · Inter &amp; JetBrains Mono (SIL OFL 1.1) · Open-Meteo data (CC BY 4.0) · GradBuddy Plan API (used under Cosmo Hacks 2026).</p>
+      </div>
+
+      <div class="card about-card about-wide">
+        <h2>Zone directory <span class="src" id="zoneNow"></span></h2>
+        <div class="table-scroll">
+          <table class="zone-table">
+            <thead><tr><th>Zone</th><th>Type</th><th>Verdict if touched</th><th>Status</th><th>Rule</th></tr></thead>
+            <tbody id="zoneBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card about-card about-wide">
+        <h2>About this entry <span class="tag tag-ink">COSMO HACKS 2026</span></h2>
+        <div class="about-two">
+          <div>
+            <p><strong>FlyPass</strong> — flight approval &amp; logbook for university drone clubs.<br>Cosmo Hacks 2026 · <strong>College/University division</strong> · solo entry by JinGyu Kim.</p>
+            <p class="fine">Built during the official build window (Dec 20, 2026 – Jan 19, 2027 KST) as a brand-new project; nothing was reused from any earlier entry.</p>
+          </div>
+          <div>
+            <p><strong>AI disclosure.</strong> Built with the help of AI assistants (coding assistant + Pickle, a personal AI assistant) for code, copy and the demo video. All external libraries and live data sources are listed above and in the README. Every number shown in the app is computed from the demo dataset, the live weather API or the GradBuddy API.</p>
+            <p><button class="btn btn-danger-ghost" id="btnResetDemo">Reset demo data</button></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <span>FlyPass · Cosmo Hacks 2026 · <strong>College/University division</strong></span>
+  <span class="dot">·</span>
+  <span>Demo dataset — not for real flight planning</span>
+  <span class="dot">·</span>
+  <a href="https://github.com/jin010511/flypass" target="_blank" rel="noopener">github.com/jin010511/flypass</a>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modal" class="modal" hidden>
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="modal-panel" role="dialog" aria-modal="true">
+    <button class="modal-close" data-close="1" aria-label="Close">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="js/geo.js"></script>
+<script src="js/sample-data.js"></script>
+<script src="js/airspace.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/logbook.js"></script>
+<script src="js/gradbuddy.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
