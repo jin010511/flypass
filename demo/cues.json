@@ -1,0 +1,175 @@
+{
+ "cues": [
+  {
+   "idx": 0,
+   "text": "College University division. This is FlyPass \u2014 the thirty-second flight check and shared logbook for university drone clubs.",
+   "start": 1.6920154094696045,
+   "voice": "/workspace/contest-board/projects/cosmo-hacks-flypass/demo/vo/c00.mp3",
+   "dur": 7.22
+  },
+  {
+   "idx": 1,
+   "text": "Every club flight starts with one question: can we fly here today? Airspace, weather, paperwork \u2014 answered in a group chat. The quarterly record? A scrollback.",
+   "start": 9.938666105270386,
+   "voice": "/workspace/contest-board/projects/cosmo-hacks-flypass/demo/vo/c01.mp3",
+   "dur": 10.6
+  },
+  {
+   "idx": 2,
+   "text": "FlyPass answers in one place: pick a club site, or drop a pin anywhere on the map.",
+   "start": 21.420952320098877,
+   "voice": "/workspace/contest-board/projects/cosmo-hacks-flypass/demo/vo/c02.mp3",
+   "dur": 5.1
+  },
+  {
+   "idx": 3,
+   "text": "Set the flight radius, and the check runs the demo airspace and live weather instantly.",
+   "start": 26.820473670959473,
+   "voice": "/workspace/contest-board/projects/cosmo-hacks-flypass/demo/vo/c03.mp3",
+   "dur": 4.95
+  },
+  {
+   "idx": 4,
+   "text": "West Practice Field: GO. The nearest active zone is the helipad buffer, 1.6 km away.",
+   "start": 32.05880379676819,
+   "voice": "/workspace/contest-board/projects/cosmo-hacks-flypass/demo/vo/c04.mp3",
+   "dur": 7.68
+  },
+  {
+   "idx": 5,
+   "text": "Open-Meteo says wind 1.0, gusts 2.7 metres per second \u2014 inside the club's limits.",
+   "start": 40.033090353012085,
+   "voice": "/workspace/contest-board/projects/cosmo-hacks-flypass/demo/vo/c05.mp3",
+   "dur": 6.64
+  },
+  {
+   "idx": 6,
+   "text": "The checklist reads club records: registration, insurance, certificate and weather pass automatically. Advisor approval is a human tick.",
+   "start": 46.96756601333618,
+   "voice": "/workspace/contest-board/projects/cosmo-hacks-flypass/demo/vo/c06.mp3",
+   "dur": 8.02
+  },
+  {
+   "idx": 7,
+   "text": "Battery above thirty percent: the flight logs in one tap \u2014 verdict, weather and checklist attached.",
+   "start": 55.298333406448364,
+   "voice": "/workspace/contest-board/projects/cosmo-hacks-flypass/demo/vo/c07.mp3",
+   "dur": 6.05
+  },
+  {
+   "idx": 8,
+   "text": "The airport perimeter lot sits inside the control zone: CAUTION \u2014 authorization required.",
+   "start": 63.11638331413269,
+   "voice": "/workspace/contest-board/projects/cosmo-hacks-flypass/demo/vo/c08.mp3",
+   "dur": 5.57
+  },
+  {
+   "idx": 9,
+   "text": "Logging stays locked until an authorization reference is entered.",
+   "start": 68.97625350952148,
+   "voice": "/workspace/contest-board/projects/cosmo-hacks-flypass/demo/vo/c09.mp3",
+   "dur": 3.63
+  },
+  {
+   "idx": 10,
+   "text": "Hillcrest staging is inside an active temporary flight restriction: NO-GO. The engine names the zone, the rule and its expiry.",
+   "start": 75.25293207168579,
+   "voice": "/workspace/contest-board/projects/cosmo-hacks-flypass/demo/vo/c10.mp3",
+   "dur": 8.15
+  },
+  {
+   "idx": 11,
+   "text": "Zone states are time-aware: expired restrictions and out-of-season areas drop out automatically.",
+   "start": 83.69870376586914,
+   "voice": "/workspace/contest-board/projects/cosmo-hacks-flypass/demo/vo/c11.mp3",
+   "dur": 5.68
+  },
+  {
+   "idx": 12,
+   "text": "Every flight lands in a shared browser logbook \u2014 sixteen sample flights are already in it.",
+   "start": 91.06815767288208,
+   "voice": "/workspace/contest-board/projects/cosmo-hacks-flypass/demo/vo/c12.mp3",
+   "dur": 5.02
+  },
+  {
+   "idx": 13,
+   "text": "Search, filter, and open any record for its checklist snapshot and the reasons behind the verdict.",
+   "start": 96.3842146396637,
+   "voice": "/workspace/contest-board/projects/cosmo-hacks-flypass/demo/vo/c13.mp3",
+   "dur": 5.71
+  },
+  {
+   "idx": 14,
+   "text": "Export the filtered log as CSV in one click.",
+   "start": 104.92565703392029,
+   "voice": "/workspace/contest-board/projects/cosmo-hacks-flypass/demo/vo/c14.mp3",
+   "dur": 3.85
+  },
+  {
+   "idx": 15,
+   "text": "The quarterly report gives the advisor flights, hours, pilots, compliance, and every controlled-airspace authorization.",
+   "start": 110.58184027671814,
+   "voice": "/workspace/contest-board/projects/cosmo-hacks-flypass/demo/vo/c15.mp3",
+   "dur": 7.07
+  },
+  {
+   "idx": 16,
+   "text": "Print or save as PDF.",
+   "start": 118.77837920188904,
+   "voice": "/workspace/contest-board/projects/cosmo-hacks-flypass/demo/vo/c16.mp3",
+   "dur": 1.98
+  },
+  {
+   "idx": 17,
+   "text": "A drone club is still a student club. The Degree Planner calls the GradBuddy Plan API.",
+   "start": 122.3343300819397,
+   "voice": "/workspace/contest-board/projects/cosmo-hacks-flypass/demo/vo/c17.mp3",
+   "dur": 5.87
+  },
+  {
+   "idx": 18,
+   "text": "For Minnesota aerospace: borrow $54,463, repay $74,918. A signed link reopens the full plan.",
+   "start": 128.49120354652405,
+   "voice": "/workspace/contest-board/projects/cosmo-hacks-flypass/demo/vo/c18.mp3",
+   "dur": 9.91
+  },
+  {
+   "idx": 19,
+   "text": "It runs live in the browser \u2014 no key, no proxy.",
+   "start": 139.09742069244385,
+   "voice": "/workspace/contest-board/projects/cosmo-hacks-flypass/demo/vo/c19.mp3",
+   "dur": 3.35
+  },
+  {
+   "idx": 20,
+   "text": "It is honest about its data: synthetic airspace, a fictional region, labelled on every screen. Swap in official FAA or CAA data and the engine is unchanged.",
+   "start": 144.24564218521118,
+   "voice": "/workspace/contest-board/projects/cosmo-hacks-flypass/demo/vo/c20.mp3",
+   "dur": 11.08
+  },
+  {
+   "idx": 21,
+   "text": "Built from scratch in the build window, with AI assistants helping.",
+   "start": 155.61591863632202,
+   "voice": "/workspace/contest-board/projects/cosmo-hacks-flypass/demo/vo/c21.mp3",
+   "dur": 4.06
+  },
+  {
+   "idx": 22,
+   "text": "FlyPass. Know before you fly, and keep the record that proves it. College University division. Live at jin010511 dot github dot io slash flypass.",
+   "start": 160.7146601676941,
+   "voice": "/workspace/contest-board/projects/cosmo-hacks-flypass/demo/vo/c22.mp3",
+   "dur": 11.15
+  }
+ ],
+ "trim_start": 1.5366392135620117,
+ "duration": 174.63002562522888,
+ "stats": {
+  "wind": "1.0",
+  "gusts": "2.7",
+  "temp": "11.7",
+  "nearest": "1.6 km",
+  "borrowed": "$54,463",
+  "repaid": "$74,918"
+ }
+}

@@ -101,7 +101,7 @@
     if (VIEWS.indexOf(name) < 0) name = 'check';
     state.view = name;
     $$('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + name); });
-    $$('.tab').forEach(function (t) { t.classList.toggle('active', t.dataset.view === name); });
+    $$('.tab').forEach(function (t) { t.classList.toggle('active', t.dataset.view === name); t.setAttribute('aria-selected', t.dataset.view === name ? 'true' : 'false'); });
     if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
     if (name === 'check' && map) setTimeout(function () { map.invalidateSize(); }, 60);
     if (name === 'logbook') renderLogbook();
@@ -850,7 +850,7 @@
       '<div class="report-kpis">' +
         kpi('Flights', st.flights) + kpi('Flight hours', st.hours.toFixed(1)) + kpi('Active pilots', st.pilots) +
         kpi('Sites used', st.sites) + kpi('Caution-flagged', st.caution) + kpi('Checklist compliance', compliance) +
-        kpi('Incidents recorded', '0') +
+        kpi('Reported incidents', '0') +
       '</div>' +
 
       '<div class="report-section"><h3>Flights by month</h3>' +
@@ -874,6 +874,7 @@
           '<li>Airspace verdicts use FlyPass\'s synthetic demo airspace dataset — not real NOTAM or FAA data.</li>' +
           '<li>Weather checks used live Open-Meteo readings at the time each flight was logged.</li>' +
           '<li>Checklist compliance counts flights where all six pre-flight items passed (Aircraft registration, Club insurance, Pilot certificate, Advisor approval, Battery level, Weather).</li>' +
+          '<li>Reported incidents: the demo logbook has no incident field, so none are recorded here.</li>' +
         '</ul>' +
       '</div>' +
 
